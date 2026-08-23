@@ -26,6 +26,7 @@ from caldip.config import parameters as params
 def plot(
     instrument_data: Dict[str, Dict],
     reference_data: Dict[str, Dict],
+    additoana_variables: [str],
     config: Optional[Dict] = None,
     title: str = "Caldip Data Comparison",
     show_bottle_stops: bool = True,
@@ -50,6 +51,8 @@ def plot(
     reference_data : dict
         Dictionary of reference (CTD) data by name:
         {name: {'data': xr.Dataset, 'file': str}}
+    additional_variables : list, optional
+        List of variables which should be plotted additionally
     config : dict, optional
         Configuration dictionary with deployment_time and recovery_time
     title : str, optional
