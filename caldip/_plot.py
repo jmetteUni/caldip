@@ -26,7 +26,7 @@ from caldip.config import parameters as params
 def plot(
     instrument_data: Dict[str, Dict],
     reference_data: Dict[str, Dict],
-    additoana_variables: [str],
+    additional_variables: Optional[str] = None,
     config: Optional[Dict] = None,
     title: str = "Caldip Data Comparison",
     show_bottle_stops: bool = True,
@@ -39,6 +39,7 @@ def plot(
     - Row 1: Pressure
     - Row 2: Temperature
     - Row 3: Conductivity (if available)
+    - Row 4 etc: additional variables
 
     This function replaces the instrument-specific plotting functions with a
     universal approach that works for MicroCATs, RBRs, and other instruments.
@@ -52,7 +53,7 @@ def plot(
         Dictionary of reference (CTD) data by name:
         {name: {'data': xr.Dataset, 'file': str}}
     additional_variables : list, optional
-        List of variables which should be plotted additionally
+        List of variables which should be plotted additionally (default None)
     config : dict, optional
         Configuration dictionary with deployment_time and recovery_time
     title : str, optional
@@ -70,11 +71,24 @@ def plot(
     plotly.graph_objects.Figure or None
         Interactive plot figure, or None if plotly not available
     """
+
+
+    #! stupid, with all dicts
+    #! make this similar as in previous version with standard and optional variables
+
     # Subplot row assignments (can be changed here if needed)
-    PRESSURE_ROW = 1
-    TEMPERATURE_ROW = 2
-    CONDUCTIVITY_ROW = 3
-    OXYGEN_ROW = 4
+    plot_rows = {
+        "PRESSURE_ROW" : 1,
+        "TEMPERATURE_ROW" : 2,
+        "CONDUCTIVITY_ROW" : 3,
+        "OXYGEN_ROW" : 4
+    }
+    # Add row numbers to dictionary for each every additional variable
+    if isinstance(additional_variables, list):
+        row_number = plot_rows["OXYGEN_ROW"]
+        for variable in additional_variables:
+            row_number = row_number + 1
+            plot_rows[variable.upper()] = row_number
 
     if not PLOTLY_AVAILABLE:
         print("Plotly not available - cannot create interactive plot")
@@ -89,10 +103,12 @@ def plot(
         }
 
     # Collect all data values for y-axis range calculation
-    pressure_values = []
-    temperature_values = []
-    conductivity_values = []
-    oxygen_values = []
+    values = {
+        "pressure_values" : [],
+        "temperature_values" : [],
+        "conductivity_values" : [],
+        "oxygen_values" : [],
+    }
 
     # Determine if we have pressure data from instruments (vs temperature-only)
     _has_instrument_pressure = False
